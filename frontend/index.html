@@ -1,0 +1,260 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>微信公众号知识问答系统</title>
+  <link rel="stylesheet" href="styles.css?v=20260608-task-ui">
+</head>
+<body>
+  <div id="app">
+    <section id="loginView" class="login-shell">
+      <div class="login-art" aria-hidden="true">
+        <div class="orbit orbit-a"></div>
+        <div class="orbit orbit-b"></div>
+        <div class="node node-a"></div>
+        <div class="node node-b"></div>
+        <div class="node node-c"></div>
+      </div>
+      <div class="login-panel">
+        <div class="eyebrow">MiniRAG Knowledge Console</div>
+        <h1>微信公众号知识问答系统</h1>
+        <p>面向公众号文章采集、知识库管理和带溯源问答的研究工作台。</p>
+        <form id="loginForm" class="stack">
+          <label>用户名<input id="loginUsername" autocomplete="username"></label>
+          <label>密码<input id="loginPassword" type="password" autocomplete="current-password"></label>
+          <button type="submit">进入系统</button>
+        </form>
+        <div class="login-hint">首次运行会创建开发默认账号；公开部署前请用环境变量修改默认密码。</div>
+        <div id="loginError" class="error"></div>
+      </div>
+    </section>
+
+    <section id="mainView" class="hidden app-shell">
+      <aside class="sidebar">
+        <button id="sidebarToggle" class="sidebar-toggle" type="button" title="折叠侧边栏" data-tip="折叠侧边栏">☰</button>
+        <div class="sidebar-main">
+          <div class="brand-block">
+            <div class="brand-mark">WR</div>
+            <div class="brand-copy">
+              <h2>WeChat RAG</h2>
+              <span>知识库问答助手</span>
+            </div>
+          </div>
+          <div id="userBadge" class="user-badge"></div>
+        <nav aria-label="主导航">
+          <button data-tab="chat" data-tip="问答" class="nav-btn active"><span class="nav-icon">问</span><span class="nav-text">问答</span></button>
+          <button data-tab="history" data-tip="会话历史" class="nav-btn"><span class="nav-icon">历</span><span class="nav-text">会话历史</span></button>
+          <button data-tab="kb" data-tip="知识库管理" class="nav-btn admin-only"><span class="nav-icon">库</span><span class="nav-text">知识库</span></button>
+          <button data-tab="crawl" data-tip="实时爬取" class="nav-btn admin-only"><span class="nav-icon">采</span><span class="nav-text">实时爬取</span></button>
+          <button data-tab="users" data-tip="用户管理" class="nav-btn admin-only"><span class="nav-icon">人</span><span class="nav-text">用户管理</span></button>
+          <button data-tab="tokens" data-tip="Token 管理" class="nav-btn admin-only"><span class="nav-icon">额</span><span class="nav-text">Token 管理</span></button>
+          <button data-tab="eval" data-tip="RAG 评测" class="nav-btn admin-only"><span class="nav-icon">评</span><span class="nav-text">RAG 评测</span></button>
+          <button data-tab="settings" data-tip="系统设置" class="nav-btn admin-only"><span class="nav-icon">设</span><span class="nav-text">系统设置</span></button>
+          <button data-tab="monitor" data-tip="状态监控" class="nav-btn admin-only"><span class="nav-icon">态</span><span class="nav-text">状态监控</span></button>
+        </nav>
+        </div>
+        <button id="logoutBtn" class="ghost logout-btn" data-tip="退出登录"><span class="nav-text">退出登录</span><span class="nav-icon logout-icon">↩</span></button>
+      </aside>
+
+      <main class="content">
+        <section id="tab-chat" class="tab active">
+          <header class="topline chat-topline">
+            <div class="title-block">
+              <h1>知识库问答</h1>
+            </div>
+            <div class="toolbar chat-toolbar">
+              <label>知识库<select id="chatKnowledgeBase"></select></label>
+              <button id="newChatBtn" class="ghost">✚ 新会话</button>
+            </div>
+          </header>
+          <div id="messages" class="messages"></div>
+          <form id="chatForm" class="chat-form">
+            <textarea id="questionInput" rows="3" placeholder="输入你的问题，例如：文章中提到的 XX 信息？"></textarea>
+            <button type="submit">发送</button>
+          </form>
+        </section>
+
+        <section id="tab-history" class="tab">
+          <header class="topline">
+            <div class="title-block">
+              <h1>会话历史</h1>
+            </div>
+            <label class="search-box">搜索会话<input id="conversationSearch" placeholder="按问题、用户或时间搜索"></label>
+          </header>
+          <div id="conversationList" class="list"></div>
+        </section>
+
+        <section id="tab-kb" class="tab">
+          <header class="topline">
+            <div>
+              <h1>知识库管理</h1>
+              <p>只保存真实 Markdown 正文和 MiniRAG 索引，链接状态由爬虫任务结果管理。</p>
+            </div>
+            <button id="importLocalBtn">导入本地 Markdown</button>
+          </header>
+          <div class="kb-actions">
+            <form id="createKbForm" class="inline-form kb-form-row">
+              <input id="newKbName" placeholder="知识库名称">
+              <input id="newKbDesc" placeholder="说明，可选">
+              <button type="submit">创建知识库</button>
+            </form>
+            <form id="uploadForm" class="inline-form kb-form-row">
+              <select id="docKnowledgeBase"></select>
+              <input id="docFile" type="file" accept=".md">
+              <input id="docAccount" placeholder="公众号名称，可选">
+              <button type="submit">上传</button>
+            </form>
+          </div>
+          <div class="section-heading"><h2>知识库列表</h2></div>
+          <div id="kbList" class="grid-list"></div>
+          <div class="section-heading split-heading">
+            <h2>文档列表</h2>
+            <label class="search-box compact-search">搜索文档<input id="documentSearch" placeholder="按标题、公众号或日期搜索"></label>
+          </div>
+          <div id="documentList" class="grid-list"></div>
+        </section>
+
+        <section id="tab-crawl" class="tab">
+          <h1>实时爬取触发</h1>
+          <p>填写微信凭证后，系统会实时获取文章 URL，抓取正文并转换为 Markdown，再统一写入目标知识库。</p>
+          <form id="crawlForm" class="form-grid">
+            <label>入库目标<select id="crawlKnowledgeBase"></select></label>
+            <label>公众号名称<input id="crawlAccount" value="示例公众号"></label>
+            <label>起始页<input id="crawlStart" type="number" value="0" min="0"></label>
+            <label>结束页<input id="crawlEnd" type="number" value="1" min="0"></label>
+            <label>最大文章数<input id="crawlMax" type="number" value="5" min="1" max="120"></label>
+            <label>Token<input id="crawlToken" placeholder="真实采集时填写"></label>
+            <label>Cookie<input id="crawlCookie" placeholder="真实采集时填写"></label>
+            <label>appmsg_token<input id="crawlAppmsg" placeholder="真实采集时填写"></label>
+            <button type="submit">创建任务</button>
+          </form>
+          <div class="split">
+            <div>
+              <h2>任务列表</h2>
+              <div id="taskList" class="list"></div>
+            </div>
+            <div>
+              <h2>任务事件</h2>
+              <div id="taskEvents" class="events"></div>
+            </div>
+          </div>
+        </section>
+
+        <section id="tab-users" class="tab">
+          <header class="topline">
+            <div>
+              <h1>用户管理</h1>
+              <p>创建用户、设置角色、启停账号和每日 Token 额度。</p>
+            </div>
+          </header>
+          <div class="form-card">
+            <form id="createUserForm" class="inline-form user-create-form">
+              <input id="newUsername" placeholder="用户名">
+              <input id="newPassword" placeholder="密码">
+              <select id="newRole"><option value="user">user</option><option value="admin">admin</option></select>
+              <input id="newQuota" type="number" value="20000" min="0">
+              <button type="submit">创建用户</button>
+            </form>
+            <div id="createUserError" class="error compact-error"></div>
+          </div>
+          <div id="userList" class="table-wrap"></div>
+        </section>
+
+        <section id="tab-tokens" class="tab">
+          <h1>Token 管理</h1>
+          <div id="tokenSummary" class="metrics"></div>
+          <div class="split">
+            <div>
+              <h2>每日消耗</h2>
+              <div id="dailyUsage" class="list"></div>
+            </div>
+            <div>
+              <h2>用户排行</h2>
+              <div id="userUsage" class="list"></div>
+            </div>
+          </div>
+          <h2>请求明细</h2>
+          <div id="tokenLogs" class="table-wrap"></div>
+        </section>
+
+        <section id="tab-eval" class="tab">
+          <header class="topline">
+            <div>
+              <h1>RAG 评测</h1>
+              <p>围绕公众号信息咨询，评估检索命中、答案完整性和来源支撑。</p>
+            </div>
+            <div class="eval-run-controls">
+              <div class="mode-checks" aria-label="评测模式">
+                <label><input type="checkbox" name="evalMode" value="mini" checked> mini</label>
+                <label><input type="checkbox" name="evalMode" value="light"> light</label>
+                <label><input type="checkbox" name="evalMode" value="naive"> naive</label>
+              </div>
+              <button id="runEvalBtn">启动评测</button>
+            </div>
+          </header>
+          <div class="eval-layout">
+            <div class="eval-panel">
+              <h2>测试集</h2>
+              <form id="evalDatasetForm" class="stack compact-stack">
+                <label>知识库<select id="evalKnowledgeBase"></select></label>
+                <label>测试集名称<input id="evalDatasetName" placeholder="例如：示例公众号信息咨询评测集"></label>
+                <label>说明<input id="evalDatasetDesc" placeholder="可选"></label>
+                <button type="submit">创建测试集</button>
+              </form>
+              <div id="evalDatasetList" class="list"></div>
+            </div>
+            <div class="eval-panel">
+              <div class="section-heading split-heading">
+                <h2>问题集 <span id="evalQuestionCount" class="count-badge">0 题</span></h2>
+                <button id="generateEvalQuestionsBtn" class="ghost">生成候选问题</button>
+              </div>
+              <form id="evalQuestionForm" class="stack compact-stack">
+                <label>问题<input id="evalQuestionText" placeholder="用户会怎么问？"></label>
+                <label>参考答案<textarea id="evalReferenceAnswer" rows="3" placeholder="标准答案或关键信息"></textarea></label>
+                <label>问题类型<select id="evalQuestionType"><option value="fact">fact</option><option value="list">list</option><option value="event">event</option><option value="person">person</option><option value="summary">summary</option></select></label>
+                <label>标准来源搜索<input id="evalSourceSearch" placeholder="按标题搜索来源文档"></label>
+                <div id="evalSourceDocList" class="source-picker"></div>
+                <div class="eval-form-actions">
+                  <button id="evalQuestionSubmitBtn" type="submit">添加问题</button>
+                  <button id="cancelEvalEditBtn" class="ghost hidden" type="button">取消编辑</button>
+                </div>
+              </form>
+              <div id="evalQuestionList" class="list eval-question-list"></div>
+            </div>
+          </div>
+          <div class="eval-report-grid">
+            <div class="eval-panel">
+              <h2>评测任务</h2>
+              <div id="evalRunList" class="list"></div>
+            </div>
+            <div class="eval-panel">
+              <h2>指标报告</h2>
+              <div id="evalReport" class="eval-report"></div>
+            </div>
+          </div>
+        </section>
+
+        <section id="tab-settings" class="tab">
+          <h1>系统设置</h1>
+          <form id="settingsForm" class="form-grid">
+            <label>RAG 模式<select id="ragMode"><option>mini</option><option>light</option><option>naive</option></select></label>
+            <label>LLM Provider<select id="llmProvider"><option value="local">local</option><option value="siliconflow">siliconflow</option><option value="zhipu">zhipu</option></select></label>
+            <label>模型名<input id="llmModel" value="local-extractive"></label>
+            <label>默认每日额度<input id="defaultQuota" type="number" value="20000" min="0"></label>
+            <label>硅基流动 API Key<input id="siliconKey" placeholder="留空表示不覆盖"><span id="siliconKeyStatus" class="meta"></span></label>
+            <label>智谱 AI API Key<input id="zhipuKey" placeholder="留空表示不覆盖"><span id="zhipuKeyStatus" class="meta"></span></label>
+            <button type="submit">保存设置</button>
+          </form>
+        </section>
+
+        <section id="tab-monitor" class="tab">
+          <h1>状态监控</h1>
+          <div id="statusMetrics" class="metrics"></div>
+        </section>
+      </main>
+    </section>
+  </div>
+  <script src="app.js?v=20260608-task-ui"></script>
+</body>
+</html>
