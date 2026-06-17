@@ -132,4 +132,4 @@ git+https://github.com/HKUDS/MiniRAG.git
 
 ## 许可证
 
-当前仓库未包含 `LICENSE` 文件；如需公开发布，请先补充许可证文件后再对外声明开源协议。
+本项目使用 MIT License 开源，详见 [LICENSE](LICENSE)。
