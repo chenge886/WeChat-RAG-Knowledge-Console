@@ -2,7 +2,26 @@
 
 面向微信公众号文章的采集、知识库管理和带溯源问答系统。系统把公众号文章转换为 Markdown 文档，写入多知识库，并结合 MiniRAG 图增强检索与可切换 LLM Provider，为普通用户提供问答入口，为管理员提供用户、额度、Token 消耗、RAG 评测、爬虫任务和系统状态管理。
 
+<p align="center">
+  <img alt="FastAPI" src="https://img.shields.io/badge/FastAPI-backend-0f766e?style=for-the-badge">
+  <img alt="MiniRAG" src="https://img.shields.io/badge/MiniRAG-retrieval-b7791f?style=for-the-badge">
+  <img alt="SQLite" src="https://img.shields.io/badge/SQLite-local%20storage-1f2937?style=for-the-badge">
+  <img alt="License" src="https://img.shields.io/badge/License-MIT-111827?style=for-the-badge">
+</p>
+
+<p align="center">
+  <img src="docs/screenshots/chat.png" alt="知识库问答界面" width="88%">
+</p>
+
 > 增强检索能力基于 [HKUDS/MiniRAG](https://github.com/HKUDS/MiniRAG)。本项目仅做业务系统集成与适配，MiniRAG 的源码、论文和许可请以其官方仓库为准。
+
+## 界面预览
+
+以下截图使用公开版示例数据生成，不包含真实 Cookie、Token、API Key、SQLite 数据库或知识库正文。
+
+| 登录入口 | 实时爬取 | 系统设置 |
+|---|---|---|
+| ![登录入口](docs/screenshots/login.png) | ![实时爬取](docs/screenshots/crawler.png) | ![系统设置](docs/screenshots/settings.png) |
 
 ## 核心功能
 
